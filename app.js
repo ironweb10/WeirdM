@@ -1,3 +1,15 @@
+const nativeFetch = window.fetch.bind(window);
+window.fetch = function (resource, options) {
+    const requestUrl = typeof resource === 'string' ? resource : resource?.url || '';
+    if (requestUrl.includes('@flemist/ffmpeg.wasm-core-st@0.10.2') && requestUrl.includes('/ffmpeg-core.worker.js')) {
+        return Promise.resolve(new Response('', {
+            status: 200,
+            headers: { 'Content-Type': 'application/javascript' }
+        }));
+    }
+    return nativeFetch(resource, options);
+};
+
 const createFFmpeg = window.FFmpeg?.createFFmpeg;
 const FFMPEG_CORE_PATH = 'https://cdn.jsdelivr.net/npm/@flemist/ffmpeg.wasm-core-st@0.10.2/dist/ffmpeg-core.js';
 const FFMPEG_OPTIONS = { log: false, corePath: FFMPEG_CORE_PATH };
