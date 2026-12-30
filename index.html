@@ -141,6 +141,12 @@
                                 <span class="mode-name" data-i18n="trimMode">Recortar bordes</span>
                                 <span class="mode-desc" data-i18n="trimDesc">Elimina márgenes uniformes</span>
                             </label>
+                            <label class="mode-option" for="hide">
+                                <input type="radio" id="hide" name="mode" value="hide">
+                                <span class="mode-visual hide-visual"><i></i><i></i><i></i></span>
+                                <span class="mode-name" data-i18n="hideMode">Ocultar</span>
+                                <span class="mode-desc" data-i18n="hideDesc">Comprime el vídeo verticalmente hacia el centro</span>
+                            </label>
                         </div>
 
                         <div class="mode-settings" id="bounce-options">
@@ -186,6 +192,18 @@
                                 <div class="range-top"><label for="trim-fuzz" data-i18n="colorTolerance">Tolerancia de color</label><output id="trim-fuzz-value">0%</output></div>
                                 <input type="range" id="trim-fuzz" min="0" max="20" value="0">
                                 <div class="range-ends"><span data-i18n="exact">Exacto</span><span data-i18n="tolerant">Más tolerante</span></div>
+                            </div>
+                        </div>
+
+                        <div class="mode-settings" id="hide-options" hidden>
+                            <div class="settings-title"><span data-i18n="hideSettings">Ajustes de ocultación</span><span class="settings-note" data-i18n="hideNote">Compresión vertical centrada</span></div>
+                            <div class="range-field">
+                                <div class="range-top"><label for="hide-speed" data-i18n="hideSpeed">Velocidad de ocultación</label><output id="hide-speed-value">1×</output></div>
+                                <input type="range" id="hide-speed" min="0.25" max="4" step="0.25" value="1">
+                                <div class="range-ends"><span data-i18n="hideSlow">Lento</span><span data-i18n="hideFast">Rápido</span></div>
+                            </div>
+                            <div class="hide-delay-field">
+                                <div class="field"><label for="hide-delay" data-i18n="hideDelay">Comenzar después de</label><div class="number-unit"><input id="hide-delay" type="number" min="0" max="60" step="0.5" value="2"><span data-i18n="seconds">seg</span></div></div>
                             </div>
                         </div>
                     </section>
