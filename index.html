@@ -1,324 +1,68 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b151c">
-    <meta name="description" content="Crea vídeos WebM con efectos de redimensionado, portadas y controles de audio.">
-    <title>WeirdM — WebM Studio</title>
-    <link rel="stylesheet" href="app.css">
-    <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/@flemist/ffmpeg.wasm-st@0.10.1/dist/ffmpeg.min.js"></script>
-    <script type="module">
-        import * as Magick from 'https://cdn.jsdelivr.net/npm/wasm-imagemagick@1.2.8/dist/magickApi.js';
-        window.Magick = Magick;
-    </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WeirdM</title>
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-    <div class="app-shell">
-        <header class="topbar">
-            <a class="brand" href="#top" aria-label="WeirdM">
-                <span class="brand-mark">W</span>
-                <span class="brand-name">WeirdM<span class="brand-dot">.</span></span>
-            </a>
-            <div class="topbar-actions">
-                <span class="local-badge"><span class="status-dot"></span><span data-i18n="localProcessing">Procesamiento local</span></span>
-                <label class="language-picker" for="language">
-                    <span class="sr-only" data-i18n="language">Idioma</span>
-                    <span aria-hidden="true">文</span>
-                    <select id="language" aria-label="Language">
-                        <option value="es">Español</option>
-                        <option value="en">English</option>
-                        <option value="fr">Français</option>
-                        <option value="de">Deutsch</option>
-                        <option value="pt">Português</option>
-                    </select>
-                </label>
-            </div>
-        </header>
-
-        <main id="top">
-            <section class="intro">
-                <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="studioLabel">CREADOR DE VÍDEOS WEBM</span></div>
-                <h1><span data-i18n="headlineLead">Haz que tu vídeo</span> <span class="gradient-text" data-i18n="headlineAccent">cobre vida.</span></h1>
-                <p data-i18n="subheadline">Crea efectos de redimensionado, añade imágenes y ajusta el audio. Todo se procesa en tu navegador.</p>
-            </section>
-
-            <div class="editor-layout">
-                <div class="main-column">
-                    <section class="panel media-panel">
-                        <div class="panel-heading">
-                            <div>
-                                <span class="step-label">01</span>
-                                <h2 data-i18n="mediaTitle">Archivos multimedia</h2>
-                                <p data-i18n="mediaDesc">Selecciona el vídeo y, opcionalmente, una pista de audio.</p>
-                            </div>
-                            <span class="panel-icon" aria-hidden="true">▤</span>
-                        </div>
-
-                        <div class="upload-grid">
-                            <label class="upload-card video-upload" for="filepicker">
-                                <span class="upload-icon" aria-hidden="true">▶</span>
-                                <span class="upload-title" data-i18n="videoFile">Vídeo principal</span>
-                                <span class="upload-subtitle" id="video-file-name" data-i18n="chooseVideo">Haz clic para seleccionar un vídeo</span>
-                                <span class="upload-action" data-i18n="browseFiles">Examinar archivos</span>
-                                <input type="file" id="filepicker" accept="video/*,.avi,.mkv,.mov,.webm,.mp4">
-                            </label>
-                            <label class="upload-card audio-upload" for="audio-picker">
-                                <span class="upload-icon" aria-hidden="true">♫</span>
-                                <span class="upload-title" data-i18n="extraAudio">Audio adicional</span>
-                                <span class="upload-subtitle" id="audio-file-name" data-i18n="optionalAudio">Opcional · MP3, WAV, OGG…</span>
-                                <span class="upload-action" data-i18n="addAudio">Añadir audio</span>
-                                <input type="file" id="audio-picker" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac">
-                            </label>
-                        </div>
-                        <div class="audio-options" id="audio-options" hidden>
-                            <div class="field grow">
-                                <label for="audio-mode" data-i18n="audioMode">Cómo usar el audio adicional</label>
-                                <select id="audio-mode" class="select-control">
-                                    <option value="replace" data-i18n="replaceAudio">Reemplazar el audio original</option>
-                                    <option value="mix" data-i18n="mixAudio">Mezclar con el audio original</option>
-                                </select>
-                            </div>
-                            <audio id="audio-preview" controls></audio>
-                        </div>
-                    </section>
-
-                    <section class="panel preview-panel">
-                        <div class="panel-heading">
-                            <div>
-                                <span class="step-label">02</span>
-                                <h2 data-i18n="previewTitle">Previsualización</h2>
-                                <p data-i18n="previewDesc">Comprueba el archivo y el efecto antes de exportar.</p>
-                            </div>
-                            <span class="live-indicator"><span></span><span data-i18n="livePreview">VISTA PREVIA</span></span>
-                        </div>
-                        <div class="preview-grid">
-                            <div class="preview-card">
-                                <div class="preview-card-head"><span data-i18n="sourcePreview">Vídeo original</span><span class="preview-tag" data-i18n="sourceTag">FUENTE</span></div>
-                                <div class="preview-stage" id="source-stage">
-                                    <video id="source-preview" controls playsinline preload="metadata"></video>
-                                    <div class="empty-preview" id="source-empty"><span class="empty-play">▶</span><span data-i18n="previewPlaceholder">Tu vídeo aparecerá aquí</span></div>
-                                </div>
-                                <div class="preview-foot" id="source-meta" data-i18n="noVideo">Ningún vídeo seleccionado</div>
-                            </div>
-                            <div class="preview-card" id="output-preview-card">
-                                <div class="preview-card-head"><span data-i18n="resultPreview">Resultado</span><span class="preview-tag result-tag" data-i18n="resultTag">EXPORTADO</span></div>
-                                <div class="preview-stage result-stage">
-                                    <video id="output-preview" controls playsinline preload="metadata"></video>
-                                    <div class="empty-preview" id="output-empty"><span class="empty-spark">✦</span><span data-i18n="resultPlaceholder">El resultado aparecerá después de crear el WebM</span></div>
-                                </div>
-                                <div class="preview-foot" id="output-meta" data-i18n="waitingExport">Esperando la exportación</div>
-                            </div>
-                        </div>
-                        <p class="preview-hint" data-i18n="previewHint">La vista previa aplica una simulación visual del efecto seleccionado. El archivo exportado contiene el procesamiento final.</p>
-                    </section>
-
-                    <section class="panel effects-panel">
-                        <div class="panel-heading">
-                            <div>
-                                <span class="step-label">03</span>
-                                <h2 data-i18n="effectTitle">Efecto de vídeo</h2>
-                                <p data-i18n="effectDesc">Elige el comportamiento del tamaño durante la reproducción.</p>
-                            </div>
-                            <span class="panel-icon" aria-hidden="true">⌁</span>
-                        </div>
-                        <div class="mode-grid">
-                            <label class="mode-option" for="bounce">
-                                <input type="radio" id="bounce" name="mode" value="bounce" checked>
-                                <span class="mode-visual bounce-visual"><i></i><i></i><i></i></span>
-                                <span class="mode-name" data-i18n="bounceMode">Rebote</span>
-                                <span class="mode-desc" data-i18n="bounceDesc">Movimiento suave y continuo</span>
-                            </label>
-                            <label class="mode-option" for="random">
-                                <input type="radio" id="random" name="mode" value="random">
-                                <span class="mode-visual random-visual"><i></i><i></i><i></i><i></i></span>
-                                <span class="mode-name" data-i18n="randomMode">Aleatorio</span>
-                                <span class="mode-desc" data-i18n="randomDesc">Cambios de tamaño impredecibles</span>
-                            </label>
-                            <label class="mode-option" for="trim">
-                                <input type="radio" id="trim" name="mode" value="trim">
-                                <span class="mode-visual trim-visual"><i></i></span>
-                                <span class="mode-name" data-i18n="trimMode">Recortar bordes</span>
-                                <span class="mode-desc" data-i18n="trimDesc">Elimina márgenes uniformes</span>
-                            </label>
-                            <label class="mode-option" for="hide">
-                                <input type="radio" id="hide" name="mode" value="hide">
-                                <span class="mode-visual hide-visual"><i></i><i></i><i></i></span>
-                                <span class="mode-name" data-i18n="hideMode">Ocultar</span>
-                                <span class="mode-desc" data-i18n="hideDesc">Comprime el vídeo verticalmente hacia el centro</span>
-                            </label>
-                        </div>
-
-                        <div class="mode-settings" id="bounce-options">
-                            <div class="settings-title"><span data-i18n="bounceSettings">Ajustes del rebote</span><span class="settings-note" data-i18n="independentAxes">Ejes independientes</span></div>
-                            <div class="axis-grid">
-                                <div class="axis-card">
-                                    <div class="axis-heading"><span class="axis-symbol">↔</span><strong data-i18n="horizontal">Horizontal</strong></div>
-                                    <div class="field-row">
-                                        <div class="field"><label for="bounce-h-style" data-i18n="movement">Movimiento</label><select id="bounce-h-style" class="select-control"><option value="sin" data-i18n="sinusoidal">Sinusoidal</option><option value="cos" data-i18n="cosinusoidal">Cosenoidal</option><option value="none" selected data-i18n="fixed">Fijo</option></select></div>
-                                        <div class="field speed-field"><label for="bounce-h-speed" data-i18n="speed">Velocidad</label><div class="number-unit"><input id="bounce-h-speed" type="number" min="1" max="50" value="10"><span data-i18n="speedUnit">×</span></div></div>
-                                    </div>
-                                </div>
-                                <div class="axis-card">
-                                    <div class="axis-heading"><span class="axis-symbol vertical-symbol">↕</span><strong data-i18n="vertical">Vertical</strong></div>
-                                    <div class="field-row">
-                                        <div class="field"><label for="bounce-v-style" data-i18n="movement">Movimiento</label><select id="bounce-v-style" class="select-control"><option value="sin" selected data-i18n="sinusoidal">Sinusoidal</option><option value="cos" data-i18n="cosinusoidal">Cosenoidal</option><option value="none" data-i18n="fixed">Fijo</option></select></div>
-                                        <div class="field speed-field"><label for="bounce-v-speed" data-i18n="speed">Velocidad</label><div class="number-unit"><input id="bounce-v-speed" type="number" min="1" max="50" value="10"><span data-i18n="speedUnit">×</span></div></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="range-field">
-                                <div class="range-top"><label for="bounce-intensity" data-i18n="intensity">Intensidad del efecto</label><output id="bounce-intensity-value">80%</output></div>
-                                <input type="range" id="bounce-intensity" min="5" max="100" value="80">
-                                <div class="range-ends"><span data-i18n="subtle">Sutil</span><span data-i18n="strong">Intenso</span></div>
-                            </div>
-                        </div>
-
-                        <div class="mode-settings" id="random-options" hidden>
-                            <div class="settings-title"><span data-i18n="randomSettings">Ajustes aleatorios</span><span class="settings-note" data-i18n="randomRange">Rango personalizable</span></div>
-                            <div class="checks-row">
-                                <label class="toggle-check"><input type="checkbox" id="random-h" checked><span class="toggle-track"></span><span data-i18n="horizontal">Horizontal</span></label>
-                                <label class="toggle-check"><input type="checkbox" id="random-v" checked><span class="toggle-track"></span><span data-i18n="vertical">Vertical</span></label>
-                            </div>
-                            <div class="range-pair">
-                                <div class="range-field"><div class="range-top"><label for="random-min" data-i18n="minimumSize">Tamaño mínimo</label><output id="random-min-value">20%</output></div><input type="range" id="random-min" min="1" max="95" value="20"></div>
-                                <div class="range-field"><div class="range-top"><label for="random-max" data-i18n="maximumSize">Tamaño máximo</label><output id="random-max-value">100%</output></div><input type="range" id="random-max" min="5" max="100" value="100"></div>
-                            </div>
-                        </div>
-
-                        <div class="mode-settings" id="trim-options" hidden>
-                            <div class="settings-title"><span data-i18n="trimSettings">Ajustes del recorte</span><span class="settings-note" data-i18n="trimNote">Bordes de color uniforme</span></div>
-                            <div class="range-field">
-                                <div class="range-top"><label for="trim-fuzz" data-i18n="colorTolerance">Tolerancia de color</label><output id="trim-fuzz-value">0%</output></div>
-                                <input type="range" id="trim-fuzz" min="0" max="20" value="0">
-                                <div class="range-ends"><span data-i18n="exact">Exacto</span><span data-i18n="tolerant">Más tolerante</span></div>
-                            </div>
-                        </div>
-
-                        <div class="mode-settings" id="hide-options" hidden>
-                            <div class="settings-title"><span data-i18n="hideSettings">Ajustes de ocultación</span><span class="settings-note" data-i18n="hideNote">Compresión vertical centrada</span></div>
-                            <div class="range-field">
-                                <div class="range-top"><label for="hide-speed" data-i18n="hideSpeed">Velocidad de ocultación</label><output id="hide-speed-value">1×</output></div>
-                                <input type="range" id="hide-speed" min="0.25" max="4" step="0.25" value="1">
-                                <div class="range-ends"><span data-i18n="hideSlow">Lento</span><span data-i18n="hideFast">Rápido</span></div>
-                            </div>
-                            <div class="hide-delay-field">
-                                <div class="field"><label for="hide-delay" data-i18n="hideDelay">Comenzar después de</label><div class="number-unit"><input id="hide-delay" type="number" min="0" max="60" step="0.5" value="2"><span data-i18n="seconds">seg</span></div></div>
-                            </div>
-                        </div>
-                    </section>
-
-                    <section class="panel image-panel">
-                        <div class="panel-heading">
-                            <div>
-                                <span class="step-label">04</span>
-                                <h2 data-i18n="imageTitle">Imágenes de entrada y salida</h2>
-                                <p data-i18n="imageDesc">Añade una portada al inicio o una imagen al terminar el vídeo.</p>
-                            </div>
-                            <span class="panel-icon" aria-hidden="true">▧</span>
-                        </div>
-                        <div class="image-upload-grid">
-                            <div class="image-upload-box">
-                                <div class="image-box-top"><div><strong data-i18n="coverImage">Imagen de portada</strong><span data-i18n="coverDesc">Se muestra antes del vídeo</span></div><span class="image-badge">IN</span></div>
-                                <label class="image-drop" for="cover-picker">
-                                    <img id="cover-preview" alt="" hidden>
-                                    <span class="image-drop-content" id="cover-placeholder"><span>＋</span><b data-i18n="uploadImage">Subir imagen</b><small>PNG · JPG · WEBP</small></span>
-                                    <input type="file" id="cover-picker" accept="image/png,image/jpeg,image/webp">
-                                </label>
-                                <div class="image-controls">
-                                    <div class="field"><label for="cover-duration" data-i18n="duration">Duración</label><div class="number-unit"><input id="cover-duration" type="number" min="0.5" max="15" step="0.5" value="2"><span data-i18n="seconds">seg</span></div></div>
-                                    <div class="field"><label for="cover-fit" data-i18n="fitMode">Ajuste</label><select id="cover-fit" class="select-control"><option value="cover" data-i18n="fill">Rellenar</option><option value="contain" data-i18n="fit">Encajar</option></select></div>
-                                </div>
-                                <button type="button" class="text-button" id="remove-cover" data-i18n="removeImage" disabled>Quitar imagen</button>
-                            </div>
-                            <div class="image-upload-box">
-                                <div class="image-box-top"><div><strong data-i18n="endImage">Imagen final</strong><span data-i18n="endDesc">Se muestra después del vídeo</span></div><span class="image-badge end-badge">OUT</span></div>
-                                <label class="image-drop" for="end-picker">
-                                    <img id="end-preview" alt="" hidden>
-                                    <span class="image-drop-content" id="end-placeholder"><span>＋</span><b data-i18n="uploadImage">Subir imagen</b><small>PNG · JPG · WEBP</small></span>
-                                    <input type="file" id="end-picker" accept="image/png,image/jpeg,image/webp">
-                                </label>
-                                <div class="image-controls">
-                                    <div class="field"><label for="end-duration" data-i18n="duration">Duración</label><div class="number-unit"><input id="end-duration" type="number" min="0.5" max="15" step="0.5" value="3"><span data-i18n="seconds">seg</span></div></div>
-                                    <div class="field"><label for="end-fit" data-i18n="fitMode">Ajuste</label><select id="end-fit" class="select-control"><option value="cover" data-i18n="fill">Rellenar</option><option value="contain" data-i18n="fit">Encajar</option></select></div>
-                                </div>
-                                <button type="button" class="text-button" id="remove-end" data-i18n="removeImage" disabled>Quitar imagen</button>
-                            </div>
-                        </div>
-                    </section>
-                </div>
-
-                <aside class="side-column">
-                    <section class="panel side-panel">
-                        <div class="panel-heading compact-heading">
-                            <div><span class="step-label">05</span><h2 data-i18n="audioTitle">Audio y volumen</h2></div>
-                            <span class="panel-icon" aria-hidden="true">♫</span>
-                        </div>
-                        <div class="range-field volume-field">
-                            <div class="range-top"><label for="volume-boost" data-i18n="volumeBoost">Potenciador de volumen</label><output id="volume-value">100%</output></div>
-                            <input type="range" id="volume-boost" min="50" max="500" step="10" value="100">
-                            <div class="range-ends"><span>50%</span><span>500%</span></div>
-                        </div>
-                        <p class="small-note" data-i18n="volumeNote">El limitador reduce los picos para evitar saturación excesiva.</p>
-                        <div class="divider"></div>
-                        <div class="field">
-                            <label for="audio-fade" data-i18n="audioFade">Fundido de salida del audio</label>
-                            <select id="audio-fade" class="select-control">
-                                <option value="0" data-i18n="noFade">Desactivado</option>
-                                <option value="1">1 s</option>
-                                <option value="2">2 s</option>
-                                <option value="3">3 s</option>
-                                <option value="5">5 s</option>
-                            </select>
-                        </div>
-                    </section>
-
-                    <section class="panel side-panel export-panel">
-                        <div class="panel-heading compact-heading">
-                            <div><span class="step-label">06</span><h2 data-i18n="exportTitle">Exportación</h2></div>
-                            <span class="panel-icon" aria-hidden="true">⇩</span>
-                        </div>
-                        <div class="field">
-                            <label for="fps-select" data-i18n="frameRate">Fotogramas por segundo</label>
-                            <select id="fps-select" class="select-control">
-                                <option value="source" data-i18n="originalFps">Mantener original</option>
-                                <option value="15">15 FPS</option>
-                                <option value="24">24 FPS</option>
-                                <option value="30">30 FPS</option>
-                                <option value="60">60 FPS</option>
-                            </select>
-                        </div>
-                        <div class="range-field quality-field">
-                            <div class="range-top"><label for="crf" data-i18n="quality">Calidad WebM (CRF)</label><output id="crf-value">36</output></div>
-                            <input type="range" id="crf" min="18" max="55" value="36">
-                            <div class="range-ends"><span data-i18n="higherQuality">Más calidad</span><span data-i18n="smallerFile">Menor tamaño</span></div>
-                        </div>
-                        <div class="field filename-field">
-                            <label for="filename" data-i18n="outputName">Nombre del archivo</label>
-                            <div class="filename-input"><input type="text" id="filename" value="weirdm-video"><span>.webm</span></div>
-                        </div>
-                        <div class="divider"></div>
-                        <div class="export-summary">
-                            <div><span data-i18n="format">Formato</span><strong>WebM</strong></div>
-                            <div><span data-i18n="processing">Procesamiento</span><strong data-i18n="browserOnly">En navegador</strong></div>
-                        </div>
-                        <button class="primary-button" id="start-button" type="button">
-                            <span class="button-icon">▶</span><span data-i18n="createVideo">Crear vídeo WebM</span><span class="button-arrow">→</span>
-                        </button>
-                        <div class="progress-wrap" id="progress-wrap" hidden>
-                            <div class="progress-top"><span id="progress-label" data-i18n="preparing">Preparando…</span><strong id="progress-percent">0%</strong></div>
-                            <div class="progress-track"><span id="progress-bar"></span></div>
-                        </div>
-                        <p class="export-status" id="status-message" role="status" aria-live="polite" data-i18n="readyStatus">Listo para empezar. Selecciona un vídeo.</p>
-                        <a class="download-button" id="download-button" href="#" download hidden><span>↓</span><span data-i18n="downloadWebm">Descargar WebM</span></a>
-                    </section>
-                    <div class="privacy-note"><span class="privacy-icon">⬡</span><p data-i18n="privacyNote">Tus archivos se procesan localmente en este navegador. No se suben a un servidor.</p></div>
-                </aside>
-            </div>
-        </main>
-
-        <footer class="footer"><span>WeirdM Studio</span><span data-i18n="footerText">Creador de WebM · Procesamiento local</span></footer>
+<header>
+  <h1>WeirdM</h1>
+  <select id="lang" aria-label="Idioma"><option value="0">Español</option><option value="1">English</option></select>
+</header>
+<main>
+  <section class="stage-col">
+    <label id="stage" for="video-file">
+      <canvas id="view" hidden></canvas>
+      <span id="empty"><b data-t="drop">Suelta aquí tu vídeo</b><span data-t="drop2">o haz clic, o pégalo con Ctrl+V</span></span>
+    </label>
+    <input type="file" id="video-file" accept="video/*" class="sr">
+    <div class="bar" id="player" hidden>
+      <button type="button" id="play">▶</button>
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posición">
+      <label class="link" for="video-file" data-t="change">Cambiar vídeo</label>
     </div>
-    <script src="app.js"></script>
+    <div id="result" hidden>
+      <video id="output" controls playsinline loop></video>
+      <a id="download" class="go" data-t="download">Descargar WebM</a>
+      <p id="info"></p>
+    </div>
+  </section>
+  <section class="controls">
+    <fieldset id="modes">
+      <legend data-t="effect">Efecto</legend>
+    </fieldset>
+    <label class="row"><span data-t="strength">Intensidad</span><input type="range" id="strength" min="10" max="100" value="80"></label>
+    <label class="row"><span data-t="speed">Velocidad</span><input type="range" id="speed" min="1" max="30" value="8"></label>
+    <div class="checks">
+      <label><input type="checkbox" id="axis-x"> <span data-t="width">Ancho</span></label>
+      <label><input type="checkbox" id="axis-y" checked> <span data-t="height">Alto</span></label>
+      <button type="button" id="dice" class="link" data-t="dice">Otro azar</button>
+    </div>
+    <label class="row"><span data-t="limit">Peso máximo</span>
+      <select id="target"><option value="0" data-t="free">Sin límite</option><option value="10" selected>10 MB</option><option value="50">50 MB</option><option value="100">100 MB</option></select></label>
+    <details>
+      <summary data-t="more">Más opciones</summary>
+      <label class="row"><span data-t="res">Resolución máxima</span><select id="size"><option value="0" data-t="orig">Original</option><option value="1080">1080</option><option value="720" selected>720</option><option value="480">480</option></select></label>
+      <label class="row">FPS<select id="fps"><option>15</option><option>24</option><option selected>30</option><option>60</option></select></label>
+      <label class="row"><span data-t="quality">Calidad</span><input type="range" id="quality" min="1" max="10" value="6"></label>
+      <label class="row"><span data-t="extra">Audio adicional</span><input type="file" id="audio-file" accept="audio/*"></label>
+      <label class="row"><span data-t="mixmode">Con ese audio</span><select id="mix"><option value="0" data-t="replace">Reemplazar</option><option value="1" data-t="mix">Mezclar</option></select></label>
+      <label class="row"><span data-t="volume">Volumen</span><input type="range" id="volume" min="0" max="500" step="10" value="100"></label>
+      <label class="row"><span data-t="fade">Fundido final (s)</span><input type="number" id="fade" min="0" max="5" value="0"></label>
+      <label class="row"><span data-t="cover">Imagen de portada</span><input type="file" id="cover" accept="image/*"></label>
+      <label class="row"><span data-t="coversec">Segundos de portada</span><input type="number" id="cover-sec" min="0.5" max="15" step="0.5" value="2"></label>
+      <label class="row"><span data-t="end">Imagen final</span><input type="file" id="end" accept="image/*"></label>
+      <label class="row"><span data-t="endsec">Segundos al final</span><input type="number" id="end-sec" min="0.5" max="15" step="0.5" value="3"></label>
+      <label class="row"><span data-t="name">Nombre</span><input type="text" id="name" value="weirdm"></label>
+    </details>
+    <button type="button" id="go" class="go" data-t="create" disabled>Crear WebM</button>
+    <progress id="progress" max="1" value="0" hidden></progress>
+    <p id="status" role="status"></p>
+    <p class="note" data-t="private">Todo ocurre en tu dispositivo. Ningún archivo se sube.</p>
+  </section>
+</main>
+<script src="app.js"></script>
 </body>
 </html>
